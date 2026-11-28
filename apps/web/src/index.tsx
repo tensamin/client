@@ -11,7 +11,10 @@ import {
 } from "@tanstack/react-router";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import LoginDeveloperMenu from "@tensamin/login/loginDeveloperMenu";
-import { copyDiagnostics } from "@tensamin/mtp/diagnostics";
+import {
+  copyDiagnostics,
+  getConnectionRuntime,
+} from "@tensamin/mtp/diagnostics";
 import "@tensamin/shared/console";
 import DeveloperMenu, {
   DeveloperMenuHint,
@@ -581,9 +584,35 @@ declare module "@tanstack/react-router" {
   }
 }
 
+async function readRuntimeInformation() {
+  const connection = await getConnectionRuntime();
+  const transportLabels = {
+    webtransport: "WebTransport over HTTP/3",
+    websocket: "Secure WebSocket (WSS)",
+    "tls-tcp": "TLS over TCP",
+  };
+  const protocol = connection.transport_protocol;
+
+  return {
+    "Connection state":
+      connection.state[0].toUpperCase() + connection.state.slice(1),
+    "MTP transport": protocol
+      ? transportLabels[protocol]
+      : connection.state === "connected"
+        ? "Unknown"
+        : "Unavailable",
+    "Default discovery order": connection.default_discovery_order
+      .map((transport) => transportLabels[transport])
+      .join(", "),
+  };
+}
+
 createRoot(wrapper).render(
   <>
-    <DeveloperMenu copyDiagnostics={copyDiagnostics} />
+    <DeveloperMenu
+      copyDiagnostics={copyDiagnostics}
+      readRuntimeInformation={readRuntimeInformation}
+    />
     <ErrorScreenProvider footer={<DeveloperMenuHint />}>
       <RouterProvider router={router} />
     </ErrorScreenProvider>

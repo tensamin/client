@@ -59,9 +59,7 @@ impl MtpManager {
         self.set_snapshot(MtpSnapshot {
             generation: self.generation.load(Ordering::SeqCst),
             ready_state: DISCONNECTED,
-            identified: false,
-            scope: None,
-            error: None,
+            ..MtpSnapshot::default()
         });
     }
 
@@ -196,18 +194,20 @@ impl MtpManager {
         generation: u64,
         scope: tau_relay_protocol::sync::Scope,
     ) -> Result<(), String> {
+        let snapshot = self.snapshot();
         if self.current_generation() != generation
+            || snapshot.generation != generation
             || !scope.validate()
             || scope.principal.user_id != current_config()?.user_id
         {
             return Err("Native authentication context changed".into());
         }
         self.set_snapshot(MtpSnapshot {
-            generation,
             ready_state: CONNECTED,
             identified: true,
             scope: Some(scope),
             error: None,
+            ..snapshot
         });
         crate::mtp_relay::wake_notifications();
         Ok(())

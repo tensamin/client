@@ -3,11 +3,11 @@
     "mtp-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1795175766,
-        "narHash": "sha256-15bsYq8+b5OE5T7s0ImkBzJ8s2e0fV8FWJZupwwEWOQ=",
+        "lastModified": 1795893119,
+        "narHash": "sha256-pD07XpbRgbqjodijIxJyHmdJaplCXgsF6alr7XbO3bc=",
         "owner": "Nonanium",
         "repo": "MTP",
-        "rev": "d222dc19d38aa03f538ab167ca4e4a3b187b9320",
+        "rev": "8f05a0026c413ad859c3529a9e9e0ff34a82f215",
         "type": "github"
       },
       "original": {

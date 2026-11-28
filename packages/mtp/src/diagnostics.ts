@@ -1,9 +1,15 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { onUsageDiagnosticsCheckpoint, usageDiagnostics } from "mtp";
+import {
+  ConnectionState,
+  onUsageDiagnosticsCheckpoint,
+  usageDiagnostics,
+  type MTPTransportProtocol,
+} from "mtp";
 import {
   getDatabaseEntry,
   openTensaminDatabase,
 } from "@tensamin/shared/indexedDb";
+import type { BrowserMtpClient } from "./renderer/client";
 
 const historyKey = "local:usage-diagnostics:v1";
 const retentionMs = 24 * 60 * 60 * 1000;
@@ -46,6 +52,59 @@ let settingsAt = 0;
 let storageAvailable = true;
 let operation = Promise.resolve();
 let channel: BroadcastChannel | undefined;
+
+let readBrowserClient: (() => BrowserMtpClient | null) | undefined;
+
+export function trackBrowserConnection(
+  readClient: () => BrowserMtpClient | null,
+) {
+  readBrowserClient = readClient;
+
+  return () => {
+    if (readBrowserClient === readClient) readBrowserClient = undefined;
+  };
+}
+
+const connectionStates: Record<ConnectionState, string> = {
+  [ConnectionState.Disconnected]: "disconnected",
+  [ConnectionState.Connecting]: "connecting",
+  [ConnectionState.Connected]: "connected",
+  [ConnectionState.Failed]: "failed",
+};
+
+export async function getConnectionRuntime() {
+  const native = isTauri();
+  const defaultDiscoveryOrder: MTPTransportProtocol[] = [
+    "webtransport",
+    "websocket",
+  ];
+  if (native) defaultDiscoveryOrder.push("tls-tcp");
+
+  let readyState: ConnectionState | undefined;
+  let protocol: MTPTransportProtocol | null = null;
+  if (native) {
+    const status = await invoke<{
+      readyState: ConnectionState;
+      transportProtocol: MTPTransportProtocol | null;
+    }>("mtp_status").catch(() => null);
+    readyState = status?.readyState;
+    protocol = status?.transportProtocol ?? null;
+  } else {
+    const client = readBrowserClient?.();
+    readyState = client?.state ?? ConnectionState.Disconnected;
+    if (readyState === ConnectionState.Connected)
+      protocol = client?.transportProtocol ?? null;
+  }
+
+  return {
+    state:
+      readyState === undefined
+        ? "unavailable"
+        : (connectionStates[readyState] ?? "unavailable"),
+    transport_protocol: protocol,
+    default_discovery_order: defaultDiscoveryOrder,
+  };
+}
 
 async function native(action: string, argument?: string, value?: number) {
   return invoke<Record<string, unknown>>("usage_diagnostics", {
@@ -384,6 +443,7 @@ async function createDiagnosticReport() {
         ? await desktop.getDiagnostics()
         : (snapshot.device ?? "unavailable in browser"),
     },
+    connection: await getConnectionRuntime(),
     storage_available: history.storage_available ?? storageAvailable,
     history,
     summary: summarizeDiagnostics(history),
