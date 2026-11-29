@@ -14,6 +14,7 @@ pub(super) async fn initialize_plugin_connection() -> Result<(), String> {
         }),
         fresh: false,
         server_certificate_hashes: None,
+        allowed_transports: None,
         max_message_size: Some(16 * 1024 * 1024),
         auth_timeout_ms: Some(30_000),
         require_pq: Some(true),
@@ -67,11 +68,19 @@ pub fn spawn_plugin_observer(plugin: Arc<tauri_plugin_mtp::Manager>) {
                 ..MtpSnapshot::default()
             });
             if let Some(session) = session {
+                use mtp::client::TransportProtocol;
+                let transport_protocol =
+                    Some(match session.connection().sender.transport_protocol() {
+                        TransportProtocol::WebTransport => "webtransport",
+                        TransportProtocol::WebSocket => "websocket",
+                        TransportProtocol::TlsTcp => "tls-tcp",
+                    });
                 manager().enabled.store(true, Ordering::SeqCst);
                 manager().set_snapshot(MtpSnapshot {
                     generation,
                     ready_state: CONNECTED,
                     identified: true,
+                    transport_protocol,
                     ..MtpSnapshot::default()
                 });
                 let identity = tokio::select! {
@@ -90,6 +99,7 @@ pub fn spawn_plugin_observer(plugin: Arc<tauri_plugin_mtp::Manager>) {
                             generation,
                             ready_state: CONNECTED,
                             identified: true,
+                            transport_protocol,
                             scope: Some(scope),
                             error: None,
                         });

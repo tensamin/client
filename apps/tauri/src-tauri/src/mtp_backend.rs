@@ -82,6 +82,7 @@ pub struct MtpSnapshot {
     pub generation: u64,
     pub ready_state: u8,
     pub identified: bool,
+    pub transport_protocol: Option<&'static str>,
     pub scope: Option<tau_relay_protocol::sync::Scope>,
     pub error: Option<String>,
 }

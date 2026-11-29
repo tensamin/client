@@ -1,4 +1,4 @@
-import { diagnosticEvent } from "../diagnostics";
+import { diagnosticEvent, trackBrowserConnection } from "../diagnostics";
 import { toast as sonnerToast } from "@nonanium/ui";
 import { isTauri } from "@tauri-apps/api/core";
 import { log, logMTP } from "@tensamin/shared/log";
@@ -76,6 +76,10 @@ export function useRendererConnection(
     attachSubscriptions,
   } = state;
   const mtpUrl = credentials?.omegaUrl ?? null;
+  useEffect(() => {
+    if (!isTauri()) return trackBrowserConnection(() => clientRef.current);
+  }, [clientRef]);
+
   useEffect(() => {
     if (!mtpUrl || !credentials) return;
     const credentialRevision = credentialRevisionRef.current;

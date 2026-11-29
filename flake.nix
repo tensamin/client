@@ -47,7 +47,7 @@
             pname = "mtp-wasm";
             version = "0.4.0";
             src = mtp-src;
-            hash = "sha256-z+OwA96GspJOreUSWIVSVnxRGvB5i6NvzS6WdLzCrR8=";
+            hash = "sha256-mCm0/D7+Fs/xBuHGz3dBF1tzLzkbuQKWFeAyP8DJ944=";
           };
           configureCargo = ''
             export CARGO_HOME="$TMPDIR/cargo"
