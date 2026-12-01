@@ -854,7 +854,7 @@ export default function Screen({
                 <div
                   key={chunk.key}
                   data-index={virtualRow.index}
-                  className="flex flex-col"
+                  className="flex flex-col has-data-[slot=mini-message-menu]:z-10"
                   ref={virtualizer.measureElement}
                   style={{
                     position: "absolute",
