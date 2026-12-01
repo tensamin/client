@@ -169,11 +169,12 @@ function MiniMessageMenu({
 }) {
   return (
     <div
+      data-slot="mini-message-menu"
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
       className={`absolute right-4 -top-3 z-10 transition-opacity duration-50 ${fadeOut ? "opacity-0" : "opacity-100"}`}
     >
-      <Card className="border! flex flex-row justify-end gap-0.5! rounded-lg! p-0.5! shadow-lg">
+      <Card className="border! border-border flex flex-row justify-end gap-0.5! rounded-lg! p-0.5! shadow-lg">
         {quickReactions.map((emoji) => (
           <MiniMenuTooltip
             key={emoji}
