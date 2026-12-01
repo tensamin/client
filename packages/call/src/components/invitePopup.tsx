@@ -10,6 +10,7 @@ import {
 } from "@nonanium/ui";
 import Wrapper from "@tensamin/identity/wrapper";
 import { PhoneIncoming, X } from "lucide-react";
+import { callAvatarSrc } from "../utils";
 
 export default function InvitePopup({
   open,
@@ -38,7 +39,7 @@ export default function InvitePopup({
           >
             <DialogTitle>Incoming call</DialogTitle>
             <Avatar className="size-20">
-              <AvatarImage src={user.Avatar} />
+              <AvatarImage src={callAvatarSrc(user.Avatar)} />
               <AvatarFallback className="text-5xl">
                 {user.Display.slice(0, 2).toUpperCase()}
               </AvatarFallback>

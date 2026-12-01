@@ -16,6 +16,7 @@ import { getTrackPublicationBySource } from "../participants";
 import { useIsSpeaking, useLastSpeakingParticipantId } from "../speakingState";
 import { useCall, useCallActions } from "../store";
 import { getAverageImageColor } from "./participantCard";
+import { callAvatarSrc } from "../utils";
 import VideoViewer from "./videoViewer";
 
 const USER_FIELDS = ["Avatar", "Display"] as const;
@@ -58,6 +59,7 @@ function MobileCallPill({
     lastSpeakingParticipantId,
     USER_FIELDS,
   );
+  const avatarSrc = callAvatarSrc(lastSpeakingUser?.Avatar);
   const [avatarBackgroundColor, setAvatarBackgroundColor] = useState<
     string | undefined
   >(undefined);
@@ -76,14 +78,14 @@ function MobileCallPill({
   const [isDragging, setIsDragging] = useState(false);
 
   useEffect(() => {
-    if (!lastSpeakingUser?.Avatar) {
+    if (!avatarSrc) {
       setAvatarBackgroundColor(undefined);
       return;
     }
 
     let mounted = true;
 
-    void getAverageImageColor(lastSpeakingUser.Avatar).then((color) => {
+    void getAverageImageColor(avatarSrc).then((color) => {
       if (mounted) {
         setAvatarBackgroundColor(color);
       }
@@ -92,7 +94,7 @@ function MobileCallPill({
     return () => {
       mounted = false;
     };
-  }, [lastSpeakingUser?.Avatar]);
+  }, [avatarSrc]);
 
   const getSafeArea = useCallback(() => {
     const element = safeAreaRef.current;
@@ -260,7 +262,7 @@ function MobileCallPill({
         }}
       >
         <Avatar className="size-14">
-          <AvatarImage src={lastSpeakingUser?.Avatar} />
+          <AvatarImage src={avatarSrc} />
           <AvatarFallback className="text-lg">
             {lastSpeakingUser?.Display.slice(0, 2).toUpperCase() ?? "..."}
           </AvatarFallback>

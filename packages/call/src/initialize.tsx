@@ -180,13 +180,16 @@ export function useInitializeCall() {
       return;
     }
 
-    selectedCall()?.store.setState({
+    const call = selectedCall();
+    if (!call || call.store.getState().callId !== callId) return;
+
+    call.store.setState({
       callRoute:
         previewOwner == null
           ? null
           : { ownerOmikronId: previewOwner, livekitUrl: null },
     });
-    void selectedCall()?.loadCallData(callId, previewOwner);
+    void call.loadCallData(callId, previewOwner);
   }, [callId, view, contextReady, previewOwner]);
 
   useEffect(() => {

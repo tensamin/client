@@ -17,7 +17,7 @@ import {
 import { useEffect, useMemo, useRef } from "react";
 import { getTrackPublicationBySource } from "./participants";
 
-import { useCallSession } from "./context";
+import { useCall, useCallSession } from "./context";
 import { callSettingKeys, requireRuntime } from "./session/shared";
 
 import type { CallSession } from "./session/instance";
@@ -65,6 +65,7 @@ async function ensureNoiseFilter(
 export function useCallRuntime(navigateBackFromCall: () => void) {
   const call = useCallSession();
   const store = call.store;
+  const inCall = useCall((state) => state.state !== "closed");
   const {
     applyCallSettings,
     attachRemoteAudio,
@@ -89,7 +90,6 @@ export function useCallRuntime(navigateBackFromCall: () => void) {
   const { forgetSpeakingParticipant } = call.speaking;
   const { load, subscribe: subscribeStorage } = useStorage();
   const location = useLocation();
-  const listenersRegistered = useRef(false);
   const noiseFilter = useMemo(
     () =>
       new DeepFilterNoiseFilterProcessor({
@@ -105,6 +105,7 @@ export function useCallRuntime(navigateBackFromCall: () => void) {
   );
 
   useEffect(() => {
+    if (!inCall) return;
     let active = true;
     let generation = 0;
     const runtime = requireRuntime(store.getState().runtime);
@@ -136,7 +137,7 @@ export function useCallRuntime(navigateBackFromCall: () => void) {
         onDeviceChange,
       );
     };
-  }, [applyCallSettings, call, noiseFilter, subscribeStorage, store]);
+  }, [applyCallSettings, call, inCall, noiseFilter, subscribeStorage, store]);
 
   // fullscreen sync
   useEffect(() => {
@@ -192,13 +193,9 @@ export function useCallRuntime(navigateBackFromCall: () => void) {
     [store],
   );
 
-  // room setup
   useEffect(() => {
-    if (listenersRegistered.current) {
-      return;
-    }
+    if (!inCall) return;
 
-    listenersRegistered.current = true;
     let disposed = false;
 
     const onConnected = async () => {
@@ -254,7 +251,6 @@ export function useCallRuntime(navigateBackFromCall: () => void) {
     };
 
     const onDisconnected = (reason?: DisconnectReason) => {
-      playCallEvent("call_leave");
       const stateBeforeDisconnect = store.getState().state;
 
       if (
@@ -302,7 +298,7 @@ export function useCallRuntime(navigateBackFromCall: () => void) {
     };
 
     const onParticipantDisconnected = (participant: Participant) => {
-      playCallEvent("call_leave");
+      if (store.getState().state === "open") playCallEvent("call_leave");
       const participantId = getParticipantId(participant.identity);
 
       if (participantId != null) {
@@ -541,7 +537,6 @@ export function useCallRuntime(navigateBackFromCall: () => void) {
       }
 
       pendingRemoteScreenShareEnds.clear();
-      listenersRegistered.current = false;
     };
   }, [
     attachRemoteAudio,
@@ -554,6 +549,7 @@ export function useCallRuntime(navigateBackFromCall: () => void) {
     getParticipantVolume,
     getRoom,
     getSpeakingDetector,
+    inCall,
     load,
     loadCallData,
     noiseFilter,

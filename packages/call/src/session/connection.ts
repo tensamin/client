@@ -11,6 +11,10 @@ export async function connect(
   callEndpoint: string,
   attemptGeneration = this.callAttemptGeneration,
 ) {
+  const runtime = requireRuntime(this.store.getState().runtime);
+  const settings = await loadCallSettings(runtime);
+  if (attemptGeneration !== this.callAttemptGeneration) return;
+  this.currentCallSettings = settings;
   this.store.setState({
     state: "connecting",
     callId,
@@ -42,10 +46,6 @@ export async function connect(
     return;
   }
   this.syncAllRemoteTrackSubscriptions();
-  const runtime = requireRuntime(this.store.getState().runtime);
-  const settings = await loadCallSettings(runtime);
-  if (attemptGeneration !== this.callAttemptGeneration) return;
-  this.currentCallSettings = settings;
   await this.getRoom()
     .localParticipant.setMicrophoneEnabled(true, {
       deviceId: settings.call_microphone_device_id,
@@ -72,6 +72,7 @@ export async function connect(
 // Tear down the active call session and return the store to a closed state.
 export async function disconnect(this: CallSession) {
   const attemptGeneration = ++this.callAttemptGeneration;
+  if (this.store.getState().state === "open") this.playCallEvent("call_leave");
   this.store.setState({ state: "closing" });
   this.disposeSpeakingDetector();
   if (!this._room) {
@@ -171,7 +172,9 @@ export async function disposeCallRuntime(this: CallSession) {
 export async function leaveCall(this: CallSession) {
   this.callAttemptGeneration += 1;
   const runtime = requireRuntime(this.store.getState().runtime);
-  const { callId } = this.store.getState();
+  const { callId, state } = this.store.getState();
+  if (state === "open" || state === "connecting")
+    this.playCallEvent("call_leave");
   this.store.setState({ state: "closing" });
   try {
     if (callId) {

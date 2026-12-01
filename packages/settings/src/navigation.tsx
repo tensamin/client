@@ -29,7 +29,12 @@ export const settingsNavigation = [
   },
   { category: "general", path: "chat", label: "Chat", icon: <MessageSquare /> },
   { category: "general", path: "call", label: "Call", icon: <Phone /> },
-  { category: "application", path: "theme", label: "Theme", icon: <Palette /> },
+  {
+    category: "application",
+    path: "theme",
+    label: "Customisation",
+    icon: <Palette />,
+  },
   {
     category: "application",
     path: "accessibility",

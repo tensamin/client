@@ -16,6 +16,7 @@ import z from "zod";
 import { CallProvider, useOptionalCallSession } from "./context";
 import { useRecentSpeakerIds } from "./speakingState";
 import { getParticipantId, useCall, useCallActions } from "./store";
+import { callAvatarSrc } from "./utils";
 
 import MainFocused from "./views/main/focused";
 import MainGrid from "./views/main/grid";
@@ -35,7 +36,7 @@ function ScreenShareViewer({ participantId }: { participantId: number }) {
       <TooltipTrigger
         render={
           <Avatar className="size-7">
-            <AvatarImage src={user?.Avatar} alt={display} />
+            <AvatarImage src={callAvatarSrc(user?.Avatar)} alt={display} />
             <AvatarFallback className="text-xs">
               {display.slice(0, 1).toUpperCase()}
             </AvatarFallback>
@@ -312,7 +313,7 @@ function ActiveScreen() {
 
   return (
     <>
-      <ScreenShareViewers />
+      {view !== "preview" && <ScreenShareViewers />}
       {callIsPopout ? (
         <div className="flex justify-center items-center h-full w-full">
           <p>The window is popped out.</p>

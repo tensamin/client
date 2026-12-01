@@ -100,9 +100,15 @@ export function setScreenRef(
   this.store.setState({ screenRef });
 }
 
-// Keep the current call id in sync with navigation and connection flow.
 export function setCallId(this: CallSession, callId: string | null) {
-  this.store.setState({ callId });
+  if (this.store.getState().callId === callId) return;
+
+  this.store.setState({
+    callId,
+    currentCallData: null,
+    callCreatedAt: null,
+    callRoute: null,
+  });
 }
 
 // Cache server call metadata used by the preview screen.

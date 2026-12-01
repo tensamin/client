@@ -1,6 +1,7 @@
 import { Avatar, AvatarFallback, AvatarImage, cn } from "@nonanium/ui";
 import { useUserFields } from "@tensamin/identity/context";
 import { useEffect, useState, type ReactNode } from "react";
+import { callAvatarSrc } from "../utils";
 
 export function getAverageImageColor(src: string) {
   return new Promise<string | undefined>((resolve) => {
@@ -69,7 +70,7 @@ export function ParticipantCardAvatar({
 }) {
   return (
     <Avatar style={{ width: "32cqh", height: "32cqh" }}>
-      <AvatarImage src={user.Avatar} />
+      <AvatarImage src={callAvatarSrc(user.Avatar)} />
       <AvatarFallback style={{ fontSize: "11cqh" }}>
         {user.Display.slice(0, 2).toUpperCase()}
       </AvatarFallback>
@@ -89,20 +90,21 @@ export default function ParticipantCard({
   flush?: boolean;
 }) {
   const [avatarBackgroundColor, setAvatarBackgroundColor] = useState<string>();
+  const avatarSrc = callAvatarSrc(user?.Avatar);
 
   useEffect(() => {
-    if (!user?.Avatar) {
+    if (!avatarSrc) {
       setAvatarBackgroundColor(undefined);
       return;
     }
     let active = true;
-    void getAverageImageColor(user.Avatar).then((color) => {
+    void getAverageImageColor(avatarSrc).then((color) => {
       if (active) setAvatarBackgroundColor(color);
     });
     return () => {
       active = false;
     };
-  }, [user?.Avatar]);
+  }, [avatarSrc]);
 
   return (
     <div
@@ -115,7 +117,7 @@ export default function ParticipantCard({
           : "rounded-lg border",
       )}
       style={{
-        backgroundColor: user?.Avatar ? avatarBackgroundColor : undefined,
+        backgroundColor: avatarSrc ? avatarBackgroundColor : undefined,
         containerType: "size",
       }}
     >

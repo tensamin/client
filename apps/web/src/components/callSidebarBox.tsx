@@ -1,8 +1,8 @@
 import SidebarBox from "@tensamin/call/sidebarBox";
 import {
-CallProvider,
-useCall,
-useOptionalCallSession,
+  CallProvider,
+  useCall,
+  useOptionalCallSession,
 } from "@tensamin/call/store";
 
 export default function CallSidebarBox() {
